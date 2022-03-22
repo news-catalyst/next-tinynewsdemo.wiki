@@ -1,5 +1,27 @@
 Some changes to the structure and content of the production Hasura instance are required to launch the new platforms version of the publishing stack. These can be accomplished through Hasura migrations, followed by metadata updates, as described below. Info on rolling back these changes in the event of a problem also follows.
 
+## Production Database Backup
+
+I'm proposing we do two things to ensure we can always go back to the pre-Platforms version of the stack, even if something goes awry with migrations/metadata using the hasura cli:
+
+1. Hasura Postgres Database Dump: this is a special API request that can be found in our Postman collection. I have copied the curl version of the command below just in case.
+
+```
+curl --location --request POST 'https://tinynews-stack.hasura.app/v1alpha1/pg_dump' \
+--header 'Content-Type: application/json' \
+--header 'X-Hasura-Role: admin' \
+--header 'x-hasura-admin-secret: <SECRET>' \
+--data-raw '{
+  "opts": ["-O", "-x", "-a", "--exclude-schema=hdb_catalog", "--inserts"],
+  "clean_output": true,
+  "source": "default"
+}'
+```
+
+Hasura doesn't offer a straightforward way to apply this db dump - at least, not as far as I know - but I've done it by directly applying it through the psql command line.
+
+2. AWS RDS Snapshot: very simple to do through [the RDS management console](https://us-east-1.console.aws.amazon.com/rds/home?region=us-east-1#database:id=hasura-dev;is-cluster=false) by clicking "Actions" dropdown then selecting "Take snapshot"
+
 ## Migrations
 
 ```
