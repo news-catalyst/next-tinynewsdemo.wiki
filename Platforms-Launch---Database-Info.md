@@ -56,7 +56,9 @@ hasura metadata ic list --endpoint https://tinynews-stack.hasura.app/ --admin-se
 
 ## Data
 
-After considering the options for populating the data, I have decided to use a script for the settings table (lots of new rows to insert). I've already written that script, which can be found {add link to script} here.
+After considering the options for populating the data, I have decided to use a mix of postgres export/import (settings table) and direct data entry in the Hasura console.
+
+The settings table is straightforward and I've done two test runs of the task yesterday and today: export the settings data (csv) from postgres in staging directly; once the settings table is created in production (via migrations, above), import the same data (csv) into postgres directly. This works very nicely; all the organization_ids already match as staging was created as a replica of production.
 
 The other data population task involves supplying the `customDomain` and `subdomain` values for the 6 tiny news orgs in the `organizations` table, which I'd prefer to do by hand. Writing the script seems riskier to me for this one-off, small change.
 
